@@ -2,12 +2,20 @@
  * Bengaluru Smart Water Quality & Water Loss Monitoring System
  * Complete Pin-to-Pin Build Workflow - BWSSB & BBMP
  */
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:8080/api'
-  : `http://${window.location.hostname}:8080/api`;
-const BACKEND_HOST = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:8080'
-  : `http://${window.location.hostname}:8080`;
+// Paste your live Render backend URL here after deploying (e.g. 'https://bwq-backend.onrender.com')
+const PROD_BACKEND_URL = '';
+
+const IS_LOCAL_DEV = window.location.hostname === 'localhost'
+  || window.location.hostname === '127.0.0.1'
+  || /^192\.168\./.test(window.location.hostname)
+  || /^10\./.test(window.location.hostname);
+
+const BACKEND_HOST = (!IS_LOCAL_DEV && PROD_BACKEND_URL)
+  ? PROD_BACKEND_URL.replace(/\/+$/, '')
+  : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:8080'
+      : `http://${window.location.hostname}:8080`);
+const API_BASE = `${BACKEND_HOST}/api`;
 
 // Language Preference (Default: Full English 'en')
 function getCurrentLang() {
