@@ -1,0 +1,13 @@
+{
+  "name": "bengaluru-water-monitoring",
+  "version": "1.0.0",
+  "description": "Bengaluru Smart Water Quality & Water Loss Monitoring System",
+  "scripts": {
+    "backend": "cd backend && C:\\Users\\manga\\.m2\\wrapper\\dists\\apache-maven-3.9.12-bin\\5nmfsn99br87k5d4ajlekdq10k\\apache-maven-3.9.12\\bin\\mvn.cmd spring-boot:run -o",
+    "frontend": "cd frontend && python -m http.server 5500 --bind 0.0.0.0",
+    "start": "concurrently --names BACKEND,FRONTEND --prefix-colors blue,green \"npm run backend\" \"npm run frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

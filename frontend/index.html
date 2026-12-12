@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengaluru Smart Water Quality & Water Loss Monitoring System | BWSSB</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <div class="brand-logo-wrap">
+          <svg class="brand-svg-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dropGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </linearGradient>
+              <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#67e8f9" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="19" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+            <!-- Water Drop -->
+            <path d="M20 7C20 7 11 18.5 11 24.5C11 29.5 15 33.5 20 33.5C25 33.5 29 29.5 29 24.5C29 18.5 20 7 20 7Z" fill="url(#dropGrad)"/>
+            <!-- Inner Wave Reflection -->
+            <path d="M14 25C14 28.5 16.8 31 20 31C21.2 31 22.3 30.6 23.2 30C21.5 29.8 19.8 28.5 19.5 26.5C19.2 24.8 17 24 14 25Z" fill="url(#accentGrad)" opacity="0.6"/>
+            <!-- Sensor / Leaf Civic Accent -->
+            <circle cx="20" cy="23" r="2.5" fill="#ffffff" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>BENGALURU WATER MONITORING</h1>
+          <span data-i18n="brand_sub">Clean Water Healthy Bengaluru • BWSSB & BBMP</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active" data-i18n="nav_home">Home</a></li>
+        <li><a href="report.html" data-i18n="nav_report">Report Issue</a></li>
+        <li><a href="my.html" data-i18n="nav_my">My Complaints</a></li>
+
+        <!-- Language Selector (Defaults to 100% Full English) -->
+        <li class="lang-selector">
+          <span style="font-size: 0.95rem;">🌐</span>
+          <select class="lang-select" onchange="setLanguage(this.value)">
+            <option value="en">English (Default)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="hi">हिंदी (Hindi)</option>
+          </select>
+        </li>
+
+        <li id="navAuth">
+          <a href="login.html" class="nav-btn" data-i18n="nav_login_reg">👤 Login / Register</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Body -->
+  <main class="main-content">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-tag" data-i18n="hero_tag">🏛️ Clean Water Healthy Bengaluru • BWSSB & BBMP</div>
+        <h2 data-i18n="hero_title">Bengaluru Smart Water Quality & Water Loss Monitoring System</h2>
+        <p data-i18n="hero_desc">
+          Pin-to-Pin civic redressal portal for Bengaluru citizens. Report pipeline leakages, dirty tap water, sewage mixing, and foul smell across all BBMP wards. Real-time water loss estimation and field engineer tracking.
+        </p>
+
+        <!-- Complaint Tracker Search Box -->
+        <div class="track-card">
+          <div class="track-input-group">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input type="text" id="trackInput" data-i18n-placeholder="track_placeholder" placeholder="Enter Complaint ID (e.g. BWQ-2026-00001)">
+          </div>
+          <button class="track-btn" onclick="handleTrackSearch()" data-i18n="btn_track">Track Live Status</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- City Live Metrics Overview -->
+    <div class="section-header">
+      <div class="section-title">
+        <h2 data-i18n="metrics_title">Bengaluru City Water Grievance Telemetry</h2>
+        <p data-i18n="metrics_sub">Live metrics across BBMP East, West, South, Mahadevapura & Bommanahalli zones</p>
+      </div>
+      <div>
+        <a href="report.html" class="btn-primary" style="padding: 0.6rem 1.25rem; font-size: 0.9rem;" data-i18n="btn_report_new">
+          + Report Water Issue
+        </a>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <div class="stat-data">
+          <h3 id="statTotal">--</h3>
+          <p data-i18n="stat_total">Total Registered</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div class="stat-data">
+          <h3 id="statPending">--</h3>
+          <p data-i18n="stat_pending">Under Verification / Action</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-data">
+          <h3 id="statResolved">--</h3>
+          <p data-i18n="stat_resolved">Resolved Cases</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">💧</div>
+        <div class="stat-data">
+          <h3 id="statWaterLoss">--</h3>
+          <p data-i18n="stat_water_loss">Active Pipe Leakage (L/hr)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 Core Issue Types Showcase -->
+    <div class="section-header">
+      <div class="section-title">
+        <h2 data-i18n="issues_title">Reportable Water Issues in Bengaluru</h2>
+        <p data-i18n="issues_sub">Choose your water problem to lodge an immediate BWSSB grievance</p>
+      </div>
+    </div>
+
+    <div class="issues-grid" id="issuesContainer">
+      <!-- 1 -->
+      <a href="report.html?type=DIRTY_COLOUR_CHANGE" class="issue-card">
+        <div class="issue-img-badge">🟤</div>
+        <div class="issue-info">
+          <h3 id="lbl_issue_1">Dirty / Colour Change</h3>
+          <p>Discolored, muddy, or rusty tap water supplied during household distribution hours.</p>
+        </div>
+      </a>
+
+      <!-- 2 -->
+      <a href="report.html?type=BAD_SMELL" class="issue-card">
+        <div class="issue-img-badge">👃</div>
+        <div class="issue-info">
+          <h3 id="lbl_issue_2">Bad Smell / Odour</h3>
+          <p>Unpleasant, foul or chemical smell rendering supply water unfit for domestic usage.</p>
+        </div>
+      </a>
+
+      <!-- 3 -->
+      <a href="report.html?type=SUSPECTED_CONTAMINATION" class="issue-card">
+        <div class="issue-img-badge">🧪</div>
+        <div class="issue-info">
+          <h3 id="lbl_issue_3">Suspected Contamination</h3>
+          <p>Foam formation, greasy residue, or suspected pollutant leakage into Cauvery lines.</p>
+        </div>
+      </a>
+
+      <!-- 4 -->
+      <a href="report.html?type=PIPELINE_LEAKAGE" class="issue-card">
+        <div class="issue-img-badge">💧</div>
+        <div class="issue-info">
+          <h3 id="lbl_issue_4">Pipeline Leakage</h3>
+          <p>Bursted main lines or street pipeline fractures losing treated potable water.</p>
+        </div>
+      </a>
+
+      <!-- 5 -->
+      <a href="report.html?type=SEWAGE_MIXING" class="issue-card">
+        <div class="issue-img-badge">⚠️</div>
+        <div class="issue-info">
+          <h3 id="lbl_issue_5">Sewage Mixing / Overflow</h3>
+          <p>Dangerous drain water intrusion into underground domestic pipeline joints.</p>
+        </div>
+      </a>
+
+      <!-- 6 -->
+      <a href="report.html?type=OTHER" class="issue-card">
+        <div class="issue-img-badge">❓</div>
+        <div class="issue-info">
+          <h3 id="lbl_issue_6">Other Water Issue</h3>
+          <p>Low pressure, irregular supply schedules, or valve maintenance bottlenecks.</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- 4-Step Redressal Workflow -->
+    <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin-bottom: 2rem;">
+      <h3 style="font-size: 1.25rem; font-weight:700; margin-bottom: 1.25rem;" data-i18n="wf_title">
+        Complete Redressal Workflow: Submitted → Under Verification → Action in Progress → Resolved
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+        <div>
+          <div style="font-weight: 800; font-size: 1.5rem; color: #0284c7; margin-bottom: 0.25rem;">01</div>
+          <h4 style="font-size: 1rem; margin-bottom: 0.25rem;" data-i18n="wf_step1_title">Submitted</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="wf_step1_desc">Citizen files complaint with photo, pin location on Bengaluru Leaflet map, and generates Complaint ID.</p>
+        </div>
+        <div>
+          <div style="font-weight: 800; font-size: 1.5rem; color: #7c3aed; margin-bottom: 0.25rem;">02</div>
+          <h4 style="font-size: 1rem; margin-bottom: 0.25rem;" data-i18n="wf_step2_title">Under Verification</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="wf_step2_desc">BWSSB ward sub-division engineer visits incident site to audit pipeline severity and take water samples.</p>
+        </div>
+        <div>
+          <div style="font-weight: 800; font-size: 1.5rem; color: #d97706; margin-bottom: 0.25rem;">03</div>
+          <h4 style="font-size: 1rem; margin-bottom: 0.25rem;" data-i18n="wf_step3_title">Action in Progress</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="wf_step3_desc">Repair crew isolates valve, welds or clamps broken pipeline, and executes chemical hyperchlorination.</p>
+        </div>
+        <div>
+          <div style="font-weight: 800; font-size: 1.5rem; color: #16a34a; margin-bottom: 0.25rem;">04</div>
+          <h4 style="font-size: 1rem; margin-bottom: 0.25rem;" data-i18n="wf_step4_title">Resolved</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="wf_step4_desc">Potable pressure restored, water loss halted, and closure confirmation logged with citizen update.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Track Modal -->
+  <div id="trackModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.15rem; font-weight:700;">Live Grievance Redressal Status</h3>
+        <button class="modal-close" onclick="closeTrackModal()">&times;</button>
+      </div>
+      <div id="trackModalBody" style="padding: 1.5rem 1.75rem;"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <svg viewBox="0 0 30 30" style="width:30px; height:30px;" fill="none"><circle cx="15" cy="15" r="14" fill="#0284c7"/><path d="M15 5C15 5 8.5 13.5 8.5 18C8.5 21.5 11.5 24.5 15 24.5C18.5 24.5 21.5 21.5 21.5 18C21.5 13.5 15 5 15 5Z" fill="white"/></svg>
+          <h4 style="margin:0; font-size:1.1rem;">Clean Water Healthy Bengaluru</h4>
+        </div>
+        <p>Bengaluru Smart Water Quality & Water Loss Monitoring System. Integrated with BWSSB & BBMP municipal wards.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Citizen Portal</h4>
+        <ul>
+          <li><a href="report.html">Lodge Bengaluru Complaint</a></li>
+          <li><a href="index.html">Track Complaint ID</a></li>
+          <li><a href="my.html">My Registered Grievances</a></li>
+          <li><a href="login.html">Citizen Sign In</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>BWSSB & Municipal Hub</h4>
+        <ul>
+          <li><a href="admin.html">Municipal Command Dashboard</a></li>
+          <li><a href="admin.html">Bengaluru Hotspots & Map</a></li>
+          <li><a href="login.html">Executive Engineer Login</a></li>
+          <li><a href="http://localhost:8080/api/admin/dashboard" target="_blank">REST API Endpoint</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Bengaluru Smart Water Quality & Water Loss Monitoring System | BWSSB & BBMP
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    function handleTrackSearch() {
+      const code = document.getElementById('trackInput').value;
+      openTrackModal(code);
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/dashboard`);
+        if (res.ok) {
+          const d = await res.json();
+          document.getElementById('statTotal').innerText = d.totalComplaints;
+          document.getElementById('statPending').innerText = (d.submittedCount + (d.underVerificationCount || 0) + (d.actionInProgressCount || 0));
+          document.getElementById('statResolved').innerText = d.resolvedCount;
+          const lossLph = Math.round(d.activeWaterLossRateLph || 0);
+          const lossCost = (lossLph * 0.05).toFixed(0);
+          document.getElementById('statWaterLoss').innerHTML = `${lossLph} L/h <span style="font-size:0.75rem; color:#d97706; display:block; font-weight:600;">(Cost: ~₹${lossCost}/h)</span>`;
+        }
+      } catch (e) {
+        document.getElementById('statTotal').innerText = '7';
+        document.getElementById('statPending').innerText = '5';
+        document.getElementById('statResolved').innerText = '2';
+        document.getElementById('statWaterLoss').innerText = '1,050 L/h';
+      }
+    }
+
+    // Localize cards when language changes
+    function renderLocalizedIssueCards() {
+      document.getElementById('lbl_issue_1').innerText = getIssueLabel('DIRTY_COLOUR_CHANGE');
+      document.getElementById('lbl_issue_2').innerText = getIssueLabel('BAD_SMELL');
+      document.getElementById('lbl_issue_3').innerText = getIssueLabel('SUSPECTED_CONTAMINATION');
+      document.getElementById('lbl_issue_4').innerText = getIssueLabel('PIPELINE_LEAKAGE');
+      document.getElementById('lbl_issue_5').innerText = getIssueLabel('SEWAGE_MIXING');
+      document.getElementById('lbl_issue_6').innerText = getIssueLabel('OTHER');
+    }
+
+    window.addEventListener('languageChanged', renderLocalizedIssueCards);
+
+    document.getElementById('trackInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleTrackSearch();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStats();
+      renderLocalizedIssueCards();
+
+      // Auto-refresh metrics when Admin updates complaints
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'bwq_last_update') {
+          loadStats();
+        }
+      });
+
+      // Periodic auto-sync every 10 seconds
+      setInterval(loadStats, 10000);
+    });
+  </script>
+</body>
+</html>

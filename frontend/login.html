@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register | Bengaluru Smart Water Monitor</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Full Page Auth Canvas */
+    .auth-page-wrapper {
+      min-height: calc(100vh - 72px - 200px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      background: radial-gradient(circle at 50% 10%, #e0f2fe 0%, #f8fafc 60%);
+    }
+
+    .auth-card-modern {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px -15px rgba(2, 132, 199, 0.15);
+      overflow: hidden;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .auth-card-modern:hover {
+      box-shadow: 0 25px 50px -12px rgba(2, 132, 199, 0.22);
+    }
+
+    /* Auth Header */
+    .auth-hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      padding: 2.25rem 2rem;
+      text-align: center;
+      color: #ffffff;
+      position: relative;
+    }
+
+    .auth-badge-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 0.75rem;
+      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.35);
+    }
+
+    .auth-hero-banner h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .auth-hero-banner p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    /* Tabs Segment */
+    .auth-segment-tabs {
+      display: flex;
+      background: #f1f5f9;
+      padding: 0.35rem;
+      border-radius: var(--radius-full);
+      margin: 1.5rem 2rem 0.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .segment-tab-btn {
+      flex: 1;
+      padding: 0.65rem 1rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-full);
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .segment-tab-btn.active {
+      color: #0369a1;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Auth Body Area */
+    .auth-body-content {
+      padding: 1.5rem 2rem 2.25rem;
+    }
+
+
+
+    /* Form Fields */
+    .auth-form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .auth-form-group input,
+    .auth-form-group select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .auth-form-group input:focus,
+    .auth-form-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.15);
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border: none;
+      padding: 0.95rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      font-family: inherit;
+      margin-top: 0.75rem;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .auth-submit-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+    }
+
+    .auth-footer-help {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .auth-footer-help a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .auth-footer-help a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <div class="brand-logo-wrap">
+          <svg class="brand-svg-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dropGrad5" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </linearGradient>
+              <linearGradient id="accentGrad5" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#67e8f9" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="19" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+            <path d="M20 7C20 7 11 18.5 11 24.5C11 29.5 15 33.5 20 33.5C25 33.5 29 29.5 29 24.5C29 18.5 20 7 20 7Z" fill="url(#dropGrad5)"/>
+            <path d="M14 25C14 28.5 16.8 31 20 31C21.2 31 22.3 30.6 23.2 30C21.5 29.8 19.8 28.5 19.5 26.5C19.2 24.8 17 24 14 25Z" fill="url(#accentGrad5)" opacity="0.6"/>
+            <circle cx="20" cy="23" r="2.5" fill="#ffffff" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>BENGALURU WATER MONITORING</h1>
+          <span data-i18n="brand_sub">Clean Water Healthy Bengaluru • BWSSB & BBMP</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="report.html" data-i18n="nav_report">Report Issue</a></li>
+        <li><a href="my.html" data-i18n="nav_my">My Complaints</a></li>
+
+        <!-- Language Selector -->
+        <li class="lang-selector">
+          <span style="font-size: 0.95rem;">🌐</span>
+          <select class="lang-select" onchange="setLanguage(this.value)">
+            <option value="en">English (Default)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="hi">हिंदी (Hindi)</option>
+          </select>
+        </li>
+
+        <li><a href="login.html" class="nav-btn active" data-i18n="nav_login_reg">👤 Login / Register</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Auth Main -->
+  <main class="auth-page-wrapper">
+    <div class="auth-card-modern">
+      
+      <!-- Banner -->
+      <div class="auth-hero-banner">
+        <div class="auth-badge-icon">🏛️</div>
+        <h2 id="authTitle">Citizen & Officer Sign In</h2>
+        <p id="authSubtitle">Access your registered grievances and municipal telemetry</p>
+      </div>
+
+      <!-- Segment Tabs -->
+      <div class="auth-segment-tabs">
+        <button id="tabLoginBtn" class="segment-tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button id="tabRegisterBtn" class="segment-tab-btn" onclick="switchTab('register')">Citizen Register</button>
+      </div>
+
+      <div class="auth-body-content">
+
+        <!-- Notice Banner for redirects -->
+        <div id="loginNoticeBanner" style="display:none; margin-bottom:1.25rem; padding:0.75rem 1rem; border-radius:8px; font-size:0.9rem; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; align-items:center; gap:0.5rem;">
+          <span>🔒</span>
+          <span><strong>Sign In Required:</strong> Please sign in to lodge your water grievance.</span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="auth-form-group">
+            <label>Registered Email Address</label>
+            <input type="email" id="loginEmail" required placeholder="Enter your email">
+          </div>
+          <div class="auth-form-group">
+            <label>Secret Password</label>
+            <input type="password" id="loginPassword" required placeholder="Enter your password">
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="auth-submit-btn">
+            Sign In to Bengaluru Portal
+          </button>
+          <div class="auth-footer-help">
+            Don't have an account? <a href="javascript:void(0)" onclick="switchTab('register')">Register as Bengaluru Citizen</a>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+          <div class="auth-form-group">
+            <label>Full Name *</label>
+            <input type="text" id="regName" required placeholder="Enter full name">
+          </div>
+          <div class="auth-form-group">
+            <label>Email Address *</label>
+            <input type="email" id="regEmail" required placeholder="Enter email address">
+          </div>
+          <div class="auth-form-group">
+            <label>Password (Min 6 Characters) *</label>
+            <input type="password" id="regPassword" required minlength="6" placeholder="Enter password">
+          </div>
+          <div class="auth-form-group">
+            <label>10-Digit Mobile Number *</label>
+            <input type="tel" id="regPhone" required placeholder="Enter mobile number">
+          </div>
+          <div class="auth-form-group">
+            <label>Your BBMP Ward / Jurisdiction *</label>
+            <select id="regWard" required>
+              <option value="Ward 112 - Indiranagar">Ward 112 - Indiranagar</option>
+              <option value="Ward 150 - Bellandur">Ward 150 - Bellandur</option>
+              <option value="Ward 151 - Koramangala" selected>Ward 151 - Koramangala</option>
+              <option value="Ward 174 - HSR Layout">Ward 174 - HSR Layout</option>
+              <option value="Ward 84 - Whitefield">Ward 84 - Whitefield</option>
+              <option value="Ward 148 - Marathahalli">Ward 148 - Marathahalli</option>
+              <option value="Ward 45 - Malleshwaram">Ward 45 - Malleshwaram</option>
+              <option value="Ward 176 - BTM Layout">Ward 176 - BTM Layout</option>
+              <option value="Ward 153 - Jayanagar">Ward 153 - Jayanagar</option>
+              <option value="Ward 7 - Yelahanka">Ward 7 - Yelahanka</option>
+              <option value="Ward 192 - Electronic City / Begur">Ward 192 - Electronic City / Begur</option>
+              <option value="Ward 19 - Hebbal">Ward 19 - Hebbal</option>
+            </select>
+          </div>
+          <button type="submit" id="regSubmitBtn" class="auth-submit-btn">
+            Create Verified Citizen Account
+          </button>
+          <div class="auth-footer-help">
+            Already registered? <a href="javascript:void(0)" onclick="switchTab('login')">Sign In with existing account</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <svg viewBox="0 0 30 30" style="width:30px; height:30px;" fill="none"><circle cx="15" cy="15" r="14" fill="#0284c7"/><path d="M15 5C15 5 8.5 13.5 8.5 18C8.5 21.5 11.5 24.5 15 24.5C18.5 24.5 21.5 21.5 21.5 18C21.5 13.5 15 5 15 5Z" fill="white"/></svg>
+          <h4 style="margin:0; font-size:1.1rem;">Clean Water Healthy Bengaluru</h4>
+        </div>
+        <p>Bengaluru Smart Water Quality & Water Loss Monitoring System. Integrated with BWSSB & BBMP municipal wards.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Citizen Portal</h4>
+        <ul>
+          <li><a href="report.html">Lodge Bengaluru Complaint</a></li>
+          <li><a href="index.html">Track Complaint ID</a></li>
+          <li><a href="my.html">My Registered Grievances</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>BWSSB & Municipal Hub</h4>
+        <ul>
+          <li><a href="admin.html">Municipal Command Dashboard</a></li>
+          <li><a href="login.html">Officer Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Bengaluru Smart Water Quality & Water Loss Monitoring System | BWSSB & BBMP
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    function switchTab(tab) {
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegisterBtn');
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const title = document.getElementById('authTitle');
+      const subtitle = document.getElementById('authSubtitle');
+
+      if (tab === 'register') {
+        loginBtn.classList.remove('active');
+        regBtn.classList.add('active');
+        loginForm.style.display = 'none';
+        regForm.style.display = 'block';
+        title.innerText = 'Bengaluru Citizen Registration';
+        subtitle.innerText = 'Register with your BBMP ward for instant SMS & tracking updates';
+      } else {
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+        loginForm.style.display = 'block';
+        regForm.style.display = 'none';
+        title.innerText = 'Citizen & Officer Sign In';
+        subtitle.innerText = 'Access your registered grievances and municipal telemetry';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      btn.disabled = true;
+      btn.innerText = 'Authenticating...';
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Invalid credentials or user not found.');
+        }
+
+        setCurrentUser({
+          id: data.id,
+          name: data.name,
+          email: data.email,
+          role: data.role,
+          ward: data.ward
+        });
+
+        showToast(`Welcome back, ${data.name}!`, 'success');
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('redirect');
+
+        setTimeout(() => {
+          if (data.role === 'ADMIN') {
+            window.location.href = 'admin.html';
+          } else if (redirectUrl) {
+            window.location.href = redirectUrl;
+          } else {
+            window.location.href = 'my.html';
+          }
+        }, 800);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+        btn.innerText = 'Sign In to Bengaluru Portal';
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const phone = document.getElementById('regPhone').value;
+      const ward = document.getElementById('regWard').value;
+      const btn = document.getElementById('regSubmitBtn');
+
+      btn.disabled = true;
+      btn.innerText = 'Creating Account...';
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, phone, ward })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Registration failed.');
+        }
+
+        setCurrentUser({
+          id: data.id,
+          name: data.name,
+          email: data.email,
+          role: data.role,
+          ward: data.ward
+        });
+
+        showToast('Registration successful! Redirecting...', 'success');
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('redirect');
+
+        setTimeout(() => {
+          if (redirectUrl) {
+            window.location.href = redirectUrl;
+          } else {
+            window.location.href = 'my.html';
+          }
+        }, 800);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+        btn.innerText = 'Create Verified Citizen Account';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('msg') === 'report_login') {
+        const banner = document.getElementById('loginNoticeBanner');
+        if (banner) banner.style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>

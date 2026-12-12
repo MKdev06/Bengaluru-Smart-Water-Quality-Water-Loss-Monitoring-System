@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BWSSB Municipal Water Command Hub | Bengaluru</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .admin-header {
+      background: #0f172a;
+      color: white;
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .admin-title h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .admin-title p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .hotspot-card {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      height: 440px;
+      overflow-y: auto;
+    }
+    .hotspot-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .hotspot-item:last-child {
+      border-bottom: none;
+    }
+    .hotspot-ward {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+    .hotspot-count {
+      background: #fee2e2;
+      color: #dc2626;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <div class="brand-logo-wrap">
+          <svg class="brand-svg-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dropGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </linearGradient>
+              <linearGradient id="accentGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#67e8f9" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="19" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+            <path d="M20 7C20 7 11 18.5 11 24.5C11 29.5 15 33.5 20 33.5C25 33.5 29 29.5 29 24.5C29 18.5 20 7 20 7Z" fill="url(#dropGrad4)"/>
+            <path d="M14 25C14 28.5 16.8 31 20 31C21.2 31 22.3 30.6 23.2 30C21.5 29.8 19.8 28.5 19.5 26.5C19.2 24.8 17 24 14 25Z" fill="url(#accentGrad4)" opacity="0.6"/>
+            <circle cx="20" cy="23" r="2.5" fill="#ffffff" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>BENGALURU WATER MONITORING</h1>
+          <span data-i18n="brand_sub">Clean Water Healthy Bengaluru • BWSSB & BBMP</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="admin.html" class="active" data-i18n="nav_admin">Admin Dashboard</a></li>
+        <li><a href="report.html" data-i18n="nav_report">Report Issue</a></li>
+        <li><a href="my.html" data-i18n="nav_my">My Complaints</a></li>
+
+        <!-- Language Selector -->
+        <li class="lang-selector">
+          <span style="font-size: 0.95rem;">🌐</span>
+          <select class="lang-select" onchange="setLanguage(this.value)">
+            <option value="en">English (Default)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="hi">हिंदी (Hindi)</option>
+          </select>
+        </li>
+
+        <li id="navAuth">
+          <a href="login.html" class="nav-btn" data-i18n="nav_login_reg">👤 Login / Register</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Admin Header Banner -->
+    <div class="admin-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%); border-radius: var(--radius-lg); padding: 2.25rem 2rem; box-shadow: var(--shadow-md);">
+      <div class="admin-title">
+        <h2 style="color: #ffffff; font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em;">Bengaluru Municipal Grievance & Water Loss Command Center</h2>
+        <p style="color: #cbd5e1; font-size: 0.95rem; margin-top: 0.25rem;">Real-time telemetry, ward-level incident hotspot mapping, and repair dispatch across Bengaluru</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+        <span class="badge" style="background: rgba(255, 255, 255, 0.15); color: #ffffff; padding: 0.5rem 1rem; border-radius: var(--radius-full); font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.25);">
+          🛡️ BWSSB CENTRAL CONTROL
+        </span>
+        <button class="btn-primary" style="background: #ffffff; color: #0369a1; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 0.55rem 1.25rem; font-size: 0.88rem;" onclick="refreshDashboard()">
+          🔄 Refresh Telemetry
+        </button>
+        <button class="btn-primary" style="background: #10b981; color: #ffffff; border: 1px solid #059669; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); padding: 0.55rem 1.25rem; font-size: 0.88rem; font-weight:700;" onclick="exportAuditReportCSV()">
+          📥 Export Audit Report (CSV)
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Metrics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <div class="stat-data">
+          <h3 id="kpiTotal">--</h3>
+          <p>Total Grievances</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🔔</div>
+        <div class="stat-data">
+          <h3 id="kpiSubmitted">--</h3>
+          <p>New / Submitted</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon cyan">🔍</div>
+        <div class="stat-data">
+          <h3 id="kpiVerification">--</h3>
+          <p>Under Verification</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-data">
+          <h3 id="kpiResolved">--</h3>
+          <p>Resolved</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">💧</div>
+        <div class="stat-data">
+          <h3 id="kpiWaterLoss">--</h3>
+          <p>Active Loss (L/hr)</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange" style="background:#fef3c7; color:#d97706;">⚡</div>
+        <div class="stat-data">
+          <h3 id="kpiLossCost">--</h3>
+          <p>Revenue & Energy Loss</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map & Hotspot Distribution Section -->
+    <div class="section-header">
+      <div class="section-title">
+        <h2>Bengaluru Ward Hotspots & Active Incidents (Leaflet Geographic View)</h2>
+        <p>Visual map of reported pipeline leakages, dirty water, and high grievance clusters</p>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div>
+        <div id="adminMap"></div>
+        <div style="margin-top:0.5rem; display:flex; gap:1rem; font-size:0.8rem; color:var(--text-muted); flex-wrap:wrap;">
+          <span>🔴 Submitted</span>
+          <span>🟣 Under Verification</span>
+          <span>🟡 Action in Progress</span>
+          <span>🟢 Resolved</span>
+          <span>💧 Pipeline Leak (Water Loss Alert)</span>
+        </div>
+      </div>
+
+      <!-- Ward Hotspots List -->
+      <div class="hotspot-card">
+        <div style="font-weight:700; font-size:1rem; margin-bottom:0.75rem; color:var(--text-main); display:flex; justify-content:space-between; align-items:center;">
+          <span>BBMP Ward Hotspot Density</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Grievance Count</span>
+        </div>
+        <div id="wardHotspotList">
+          <div style="text-align:center; padding:2rem 0; color:var(--text-muted);">Loading ward analytics...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Analytics & Telemetry Charts (Competition Grade) -->
+    <div class="section-header" style="margin-top: 2rem;">
+      <div class="section-title">
+        <h2>Executive Water Telemetry & Predictive Analytics</h2>
+        <p>Real-time grievance categorization, municipal hotspot distribution, and resource allocation</p>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:1.5rem; margin-bottom: 2rem;">
+      <!-- Chart 1: Issue Breakdown -->
+      <div style="background:white; border-radius:var(--radius); border:1px solid var(--border); padding:1.25rem; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="font-size:1rem; font-weight:700; color:var(--text-main); margin:0;">Grievance Category Breakdown</h3>
+          <span style="font-size:0.75rem; background:#f0f9ff; color:#0284c7; padding:2px 8px; border-radius:12px; font-weight:600;">Live Telemetry</span>
+        </div>
+        <div style="position:relative; height:260px;">
+          <canvas id="issueChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Ward Comparison -->
+      <div style="background:white; border-radius:var(--radius); border:1px solid var(--border); padding:1.25rem; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="font-size:1rem; font-weight:700; color:var(--text-main); margin:0;">Incidents per BBMP Subdivision</h3>
+          <span style="font-size:0.75rem; background:#fef2f2; color:#dc2626; padding:2px 8px; border-radius:12px; font-weight:600;">Priority Wards</span>
+        </div>
+        <div style="position:relative; height:260px;">
+          <canvas id="wardChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-Time IoT Smart Grid Pipeline Sensor Telemetry (Digital Twin) -->
+    <div class="section-header" style="margin-top: 2rem;">
+      <div class="section-title">
+        <h2>Live IoT Smart Pipeline Grid & Acoustic Pressure Telemetry</h2>
+        <p>Acoustic pressure wave sensors & electromagnetic flow meters streaming live across major Cauvery water trunklines</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; display:inline-flex; align-items:center; gap:0.35rem; font-size:0.8rem; padding:0.35rem 0.75rem;">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e;"></span>
+          Telemetry Online • 4 Active Sensor Nodes
+        </span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:1.25rem; margin-bottom: 2rem;">
+      <!-- Sensor 1 -->
+      <div style="background:white; border-radius:var(--radius); border:1px solid var(--border); padding:1rem; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+          <span style="font-size:0.75rem; font-weight:800; color:#0284c7; background:#e0f2fe; padding:2px 6px; border-radius:4px;">NODE-01</span>
+          <span style="font-size:0.75rem; font-weight:700; color:#16a34a;">● OPTIMAL</span>
+        </div>
+        <div style="font-weight:700; font-size:0.88rem; color:#0f172a; margin-bottom:0.25rem;">Koramangala 100ft Trunk</div>
+        <div style="font-size:0.75rem; color:#64748b; margin-bottom:0.65rem;">Cauvery Stage IV Feeder Line</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem; background:#f8fafc; padding:0.55rem; border-radius:6px; font-size:0.8rem;">
+          <div><span style="color:#64748b; font-size:0.68rem; font-weight:700;">PRESSURE</span><br><strong id="iotP1" style="color:#0284c7;">58.4 PSI</strong></div>
+          <div><span style="color:#64748b; font-size:0.68rem; font-weight:700;">FLOW RATE</span><br><strong id="iotF1">1,240 L/m</strong></div>
+        </div>
+      </div>
+
+      <!-- Sensor 2 (Burst Anomaly!) -->
+      <div style="background:#fff1f2; border-radius:var(--radius); border:1.5px solid #fda4af; padding:1rem; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+          <span style="font-size:0.75rem; font-weight:800; color:#e11d48; background:#ffe4e6; padding:2px 6px; border-radius:4px;">NODE-02</span>
+          <span style="font-size:0.75rem; font-weight:800; color:#e11d48;">⚠️ BURST ALERT</span>
+        </div>
+        <div style="font-weight:700; font-size:0.88rem; color:#9f1239; margin-bottom:0.25rem;">Indiranagar CMH Junction</div>
+        <div style="font-size:0.75rem; color:#e11d48; margin-bottom:0.65rem;">Acoustic Wave Drop Detected</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem; background:#ffffff; padding:0.55rem; border-radius:6px; border:1px solid #fecdd3; font-size:0.8rem;">
+          <div><span style="color:#e11d48; font-size:0.68rem; font-weight:700;">PRESSURE</span><br><strong id="iotP2" style="color:#e11d48;">18.2 PSI</strong></div>
+          <div><span style="color:#e11d48; font-size:0.68rem; font-weight:700;">LEAK FLUX</span><br><strong id="iotF2" style="color:#e11d48;">+800 L/hr</strong></div>
+        </div>
+      </div>
+
+      <!-- Sensor 3 (Contamination Spike) -->
+      <div style="background:white; border-radius:var(--radius); border:1px solid var(--border); padding:1rem; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+          <span style="font-size:0.75rem; font-weight:800; color:#d97706; background:#fef3c7; padding:2px 6px; border-radius:4px;">NODE-03</span>
+          <span style="font-size:0.75rem; font-weight:700; color:#d97706;">● TURBIDITY SPIKE</span>
+        </div>
+        <div style="font-weight:700; font-size:0.88rem; color:#0f172a; margin-bottom:0.25rem;">Bellandur Basin Feeder</div>
+        <div style="font-size:0.75rem; color:#64748b; margin-bottom:0.65rem;">Yemalur Inflow Monitoring Cell</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem; background:#f8fafc; padding:0.55rem; border-radius:6px; font-size:0.8rem;">
+          <div><span style="color:#64748b; font-size:0.68rem; font-weight:700;">TOTAL TDS</span><br><strong id="iotP3">480 PPM</strong></div>
+          <div><span style="color:#64748b; font-size:0.68rem; font-weight:700;">TURBIDITY</span><br><strong id="iotF3" style="color:#d97706;">58 NTU</strong></div>
+        </div>
+      </div>
+
+      <!-- Sensor 4 -->
+      <div style="background:white; border-radius:var(--radius); border:1px solid var(--border); padding:1rem; box-shadow:var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem;">
+          <span style="font-size:0.75rem; font-weight:800; color:#0284c7; background:#e0f2fe; padding:2px 6px; border-radius:4px;">NODE-04</span>
+          <span style="font-size:0.75rem; font-weight:700; color:#16a34a;">● OPTIMAL</span>
+        </div>
+        <div style="font-weight:700; font-size:0.88rem; color:#0f172a; margin-bottom:0.25rem;">Whitefield Hope Farm Line</div>
+        <div style="font-size:0.75rem; color:#64748b; margin-bottom:0.65rem;">ITPL Tech Corridor Distribution</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem; background:#f8fafc; padding:0.55rem; border-radius:6px; font-size:0.8rem;">
+          <div><span style="color:#64748b; font-size:0.68rem; font-weight:700;">PRESSURE</span><br><strong id="iotP4" style="color:#0284c7;">51.2 PSI</strong></div>
+          <div><span style="color:#64748b; font-size:0.68rem; font-weight:700;">FLOW RATE</span><br><strong id="iotF4">980 L/m</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complaints Management Table -->
+    <div class="section-header" style="margin-top: 1.5rem;">
+      <div class="section-title">
+        <h2>Bengaluru Grievance Redressal Register</h2>
+        <p>Inspect site reports, dispatch sub-division crews, and update resolution status</p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <input type="text" id="filterSearch" placeholder="Search by ID, Citizen, Ward..." oninput="applyFilters()" style="min-width: 220px;">
+      
+      <select id="filterWard" onchange="applyFilters()">
+        <option value="">All BBMP Wards</option>
+        <option value="Ward 112 - Indiranagar">Ward 112 - Indiranagar</option>
+        <option value="Ward 150 - Bellandur">Ward 150 - Bellandur</option>
+        <option value="Ward 151 - Koramangala">Ward 151 - Koramangala</option>
+        <option value="Ward 174 - HSR Layout">Ward 174 - HSR Layout</option>
+        <option value="Ward 84 - Whitefield">Ward 84 - Whitefield</option>
+        <option value="Ward 148 - Marathahalli">Ward 148 - Marathahalli</option>
+        <option value="Ward 45 - Malleshwaram">Ward 45 - Malleshwaram</option>
+        <option value="Ward 176 - BTM Layout">Ward 176 - BTM Layout</option>
+        <option value="Ward 153 - Jayanagar">Ward 153 - Jayanagar</option>
+        <option value="Ward 7 - Yelahanka">Ward 7 - Yelahanka</option>
+        <option value="Ward 192 - Electronic City / Begur">Ward 192 - Electronic City / Begur</option>
+        <option value="Ward 19 - Hebbal">Ward 19 - Hebbal</option>
+      </select>
+
+      <select id="filterStatus" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="SUBMITTED">Submitted</option>
+        <option value="UNDER_VERIFICATION">Under Verification</option>
+        <option value="ACTION_IN_PROGRESS">Action in Progress</option>
+        <option value="RESOLVED">Resolved</option>
+        <option value="REJECTED">Rejected</option>
+      </select>
+
+      <select id="filterIssue" onchange="applyFilters()">
+        <option value="">All Issue Categories</option>
+        <option value="DIRTY_COLOUR_CHANGE">Dirty / Colour Change</option>
+        <option value="BAD_SMELL">Bad Smell</option>
+        <option value="SUSPECTED_CONTAMINATION">Suspected Contamination</option>
+        <option value="PIPELINE_LEAKAGE">Pipeline Leakage</option>
+        <option value="SEWAGE_MIXING">Sewage Mixing</option>
+        <option value="OTHER">Other Water Issue</option>
+      </select>
+
+      <button class="btn-small" onclick="resetFilters()">Reset Filters</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Complaint ID</th>
+              <th>Date / Time</th>
+              <th>Citizen</th>
+              <th>BBMP Ward</th>
+              <th>Issue Type</th>
+              <th>Water Loss Rate</th>
+              <th>Status</th>
+              <th>SLA Escalation</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsTableBody">
+            <tr>
+              <td colspan="8" style="text-align:center; padding:2rem 0; color:var(--text-muted);">
+                Loading Bengaluru grievances...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Status Update Modal -->
+  <div id="statusModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 520px; border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div class="modal-header" style="background:#f8fafc; padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size:1.15rem; font-weight:800; color:#0f172a; margin:0;">Update Grievance Redressal Status</h3>
+        <button class="modal-close" onclick="closeStatusModal()">&times;</button>
+      </div>
+      <form id="statusForm" style="padding: 1.5rem 1.75rem;" onsubmit="handleStatusSubmit(event)">
+        <input type="hidden" id="statusComplaintId">
+
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:0.85rem 1rem; margin-bottom:1.25rem; font-size:0.9rem;">
+          <div>Updating Docket: <strong id="modalComplaintCode" style="color:#0369a1; font-family:monospace; font-size:1rem;">BWQ-2026-00001</strong></div>
+          <div id="modalComplaintDesc" style="color:#475569; font-size:0.82rem; margin-top:4px; line-height:1.4;"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display:block; font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.4rem;">Select Redressal Status *</label>
+          <select id="modalStatusSelect" required style="width:100%; padding:0.7rem 0.9rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:0.92rem; font-family:inherit; background:#ffffff;">
+            <option value="SUBMITTED">SUBMITTED (ಸಲ್ಲಿಸಲಾಗಿದೆ)</option>
+            <option value="UNDER_VERIFICATION">UNDER_VERIFICATION (ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ)</option>
+            <option value="ACTION_IN_PROGRESS">ACTION_IN_PROGRESS (ಕಾರ್ಯ ಪ್ರಗತಿಯಲ್ಲಿದೆ)</option>
+            <option value="RESOLVED">RESOLVED (ಪರಿಹರಿಸಲಾಗಿದೆ)</option>
+            <option value="REJECTED">REJECTED (ತಿರಸ್ಕರಿಸಲಾಗಿದೆ)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display:block; font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.4rem;">Official Action Remarks *</label>
+          <textarea id="modalRemarks" rows="3" required placeholder="e.g. Field Junior Engineer Ramesh deployed with pipe clamp sleeve. Pipeline welded, normal pressure restored." style="width:100%; padding:0.7rem 0.9rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:0.92rem; font-family:inherit; line-height:1.45;"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label style="display:block; font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.4rem;">Authorized Official Name</label>
+          <input type="text" id="modalOfficer" placeholder="e.g. BWSSB Executive Engineer Kulkarni" style="width:100%; padding:0.7rem 0.9rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:0.92rem; font-family:inherit;">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.5rem; border-top:1px solid #f1f5f9; padding-top:1.15rem;">
+          <button type="button" onclick="closeStatusModal()" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:0.6rem 1.25rem; border-radius:var(--radius-sm); font-weight:700; font-size:0.88rem; cursor:pointer; font-family:inherit;">Cancel</button>
+          <button type="submit" id="modalSaveBtn" class="btn-primary" style="padding:0.6rem 1.5rem; font-size:0.88rem; font-weight:700;">Save Status Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let adminMap;
+    let markersLayer;
+    let allComplaints = [];
+
+    function verifyAdminAccess() {
+      const user = getCurrentUser();
+      if (!user || user.role !== 'ADMIN') {
+        showToast('Access Denied: Admin authorization required. Redirecting to login...', 'error');
+        setTimeout(() => {
+          window.location.href = 'login.html?redirect=admin.html&msg=admin_required';
+        }, 800);
+        return false;
+      }
+      return true;
+    }
+
+    function initAdminMap() {
+      // Centered on Bengaluru (12.9716, 77.5946)
+      adminMap = L.map('adminMap').setView([12.9716, 77.5946], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(adminMap);
+
+      markersLayer = L.layerGroup().addTo(adminMap);
+    }
+
+    async function loadAdminDashboard() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/dashboard`);
+        if (res.ok) {
+          const stats = await res.json();
+          document.getElementById('kpiTotal').innerText = stats.totalComplaints;
+          document.getElementById('kpiSubmitted').innerText = stats.submittedCount;
+          document.getElementById('kpiVerification').innerText = (stats.underVerificationCount || 0) + (stats.actionInProgressCount || 0);
+          document.getElementById('kpiResolved').innerText = stats.resolvedCount;
+          const lossLph = Math.round(stats.activeWaterLossRateLph || 0);
+          document.getElementById('kpiWaterLoss').innerText = lossLph + ' L/h';
+
+          // Economic Cost & Energy Loss calculation (BWSSB commercial rate: ₹50/kL, Pumping energy: 2.0 kWh/kL)
+          const costPerHour = (lossLph * 0.05).toFixed(1);
+          const energyPerHour = (lossLph * 0.002).toFixed(1);
+          const costEl = document.getElementById('kpiLossCost');
+          if (costEl) costEl.innerText = `₹${costPerHour}/h • ${energyPerHour} kWh`;
+
+          renderWardHotspots(stats.wardHotspots || []);
+        }
+      } catch (e) {
+        console.error('Failed loading stats:', e);
+      }
+    }
+
+    function renderWardHotspots(hotspots) {
+      const container = document.getElementById('wardHotspotList');
+      if (!hotspots || hotspots.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; padding:1rem 0;">No active hotspots recorded.</div>';
+        return;
+      }
+
+      container.innerHTML = hotspots.map(h => `
+        <div class="hotspot-item">
+          <div>
+            <div class="hotspot-ward">${h.ward}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">BBMP Priority Division</div>
+          </div>
+          <span class="hotspot-count">${h.count} Issues</span>
+        </div>
+      `).join('');
+    }
+
+    async function loadMapHotspots() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/hotspots`);
+        if (!res.ok) return;
+        const items = await res.json();
+
+        markersLayer.clearLayers();
+
+        items.forEach(c => {
+          if (!c.latitude || !c.longitude) return;
+
+          let color = '#0284c7';
+          if (c.status === 'SUBMITTED') color = '#dc2626';
+          else if (c.status === 'UNDER_VERIFICATION') color = '#7c3aed';
+          else if (c.status === 'ACTION_IN_PROGRESS') color = '#d97706';
+          else if (c.status === 'RESOLVED') color = '#16a34a';
+
+          const marker = L.circleMarker([c.latitude, c.longitude], {
+            radius: c.issueType === 'PIPELINE_LEAKAGE' ? 11 : 8,
+            fillColor: color,
+            color: '#ffffff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.85
+          });
+
+          const lossHtml = c.waterLossLph > 0 ? `<div style="color:#dc2626; font-weight:700;">💧 Water Loss: ${c.waterLossLph} L/h</div>` : '';
+
+          marker.bindPopup(`
+            <div style="font-size:0.85rem; min-width:180px;">
+              <strong style="color:#0369a1;">${c.code}</strong><br>
+              <span style="font-size:0.8rem; color:#475569;">${c.ward}</span><br>
+              <strong>${c.issueLabel}</strong><br>
+              <span>Status: ${c.statusLabel}</span><br>
+              ${lossHtml}
+              <div style="font-size:0.75rem; color:#64748b; margin-top:4px;">${c.address || ''}</div>
+              <button onclick="openStatusModalFromCode('${c.code}')" style="margin-top:6px; background:#0284c7; color:white; border:none; padding:3px 8px; border-radius:4px; font-size:0.75rem; cursor:pointer;">
+                Update Status
+              </button>
+            </div>
+          `);
+
+          markersLayer.addLayer(marker);
+        });
+
+      } catch (e) {
+        console.error('Error rendering map hotspots:', e);
+      }
+    }
+
+    let issueChartInstance = null;
+    let wardChartInstance = null;
+
+    function renderCharts(complaints) {
+      if (!window.Chart || !complaints || complaints.length === 0) return;
+
+      // 1. Calculate Issue Breakdown
+      const issueCounts = {};
+      complaints.forEach(c => {
+        const type = c.issueType || 'OTHER';
+        issueCounts[type] = (issueCounts[type] || 0) + 1;
+      });
+
+      const issueLabels = {
+        'PIPELINE_LEAKAGE': 'Pipeline Leak',
+        'DIRTY_COLOUR_CHANGE': 'Dirty Water',
+        'BAD_SMELL': 'Bad Odour',
+        'SUSPECTED_CONTAMINATION': 'Contamination',
+        'SEWAGE_MIXING': 'Sewage Overflow',
+        'OTHER': 'Other'
+      };
+
+      const iKeys = Object.keys(issueCounts);
+      const iLabels = iKeys.map(k => issueLabels[k] || k);
+      const iData = iKeys.map(k => issueCounts[k]);
+      const iColors = ['#0284c7', '#d97706', '#9333ea', '#dc2626', '#e11d48', '#64748b'];
+
+      const ctxIssue = document.getElementById('issueChart');
+      if (ctxIssue) {
+        if (issueChartInstance) issueChartInstance.destroy();
+        issueChartInstance = new Chart(ctxIssue, {
+          type: 'doughnut',
+          data: {
+            labels: iLabels,
+            datasets: [{
+              data: iData,
+              backgroundColor: iColors,
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { boxWidth: 12, font: { family: 'Plus Jakarta Sans', size: 11 } }
+              }
+            },
+            cutout: '65%'
+          }
+        });
+      }
+
+      // 2. Calculate Top Wards Breakdown
+      const wardCounts = {};
+      complaints.forEach(c => {
+        const w = (c.ward || 'Unknown').replace('Ward ', '');
+        wardCounts[w] = (wardCounts[w] || 0) + 1;
+      });
+
+      const sortedWards = Object.keys(wardCounts)
+        .map(w => ({ ward: w, count: wardCounts[w] }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 6);
+
+      const ctxWard = document.getElementById('wardChart');
+      if (ctxWard) {
+        if (wardChartInstance) wardChartInstance.destroy();
+        wardChartInstance = new Chart(ctxWard, {
+          type: 'bar',
+          data: {
+            labels: sortedWards.map(w => w.ward),
+            datasets: [{
+              label: 'Active Grievances',
+              data: sortedWards.map(w => w.count),
+              backgroundColor: 'rgba(2, 132, 199, 0.85)',
+              borderRadius: 6,
+              barThickness: 24
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, font: { family: 'Plus Jakarta Sans', size: 11 } },
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                ticks: { font: { family: 'Plus Jakarta Sans', size: 10 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    async function loadAllComplaints() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/complaints`);
+        if (!res.ok) throw new Error('Failed to fetch complaints');
+        allComplaints = await res.json();
+        applyFilters();
+        renderCharts(allComplaints);
+      } catch (e) {
+        document.getElementById('complaintsTableBody').innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding:2rem 0; color:#dc2626;">
+              Could not connect to backend server at http://localhost:8080.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+      const ward = document.getElementById('filterWard').value;
+      const status = document.getElementById('filterStatus').value;
+      const issue = document.getElementById('filterIssue').value;
+
+      const filtered = allComplaints.filter(c => {
+        const matchesSearch = !search ||
+          c.complaintCode.toLowerCase().includes(search) ||
+          c.citizenName.toLowerCase().includes(search) ||
+          (c.address && c.address.toLowerCase().includes(search)) ||
+          c.description.toLowerCase().includes(search);
+
+        const matchesWard = !ward || c.ward === ward;
+        const matchesStatus = !status || c.status === status;
+        const matchesIssue = !issue || c.issueType === issue;
+
+        return matchesSearch && matchesWard && matchesStatus && matchesIssue;
+      });
+
+      renderTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterWard').value = '';
+      document.getElementById('filterStatus').value = '';
+      document.getElementById('filterIssue').value = '';
+      applyFilters();
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('complaintsTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding:2rem 0; color:var(--text-muted);">
+              No complaints match the filter criteria.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(c => {
+        const issue = ISSUE_TYPES[c.issueType] || { en: c.issueType, icon: '💧' };
+        const issueLabel = getIssueLabel(c.issueType);
+        const sla = calculateSLA(c.createdAt, c.issueType, c.status);
+        const lossStr = c.estimatedWaterLossLitersPerHour > 0
+          ? `<span style="color:#dc2626; font-weight:700;">💧 ${c.estimatedWaterLossLitersPerHour} L/h</span>`
+          : '<span style="color:#94a3b8;">--</span>';
+
+        return `
+          <tr>
+            <td>
+              <strong style="color:#0369a1; cursor:pointer;" onclick="openTrackModal('${c.complaintCode}')">
+                ${c.complaintCode}
+              </strong>
+            </td>
+            <td style="font-size:0.8rem; color:var(--text-muted);">${formatDate(c.createdAt)}</td>
+            <td>
+              <div style="font-weight:600;">${c.citizenName}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${c.citizenPhone || ''}</div>
+            </td>
+            <td><span class="badge" style="background:#f1f5f9; color:#475569;">${c.ward}</span></td>
+            <td>${issue.icon} ${issueLabel}</td>
+            <td>${lossStr}</td>
+            <td>${getStatusBadge(c.status)}</td>
+            <td>${sla.badgeHtml}</td>
+            <td>
+              <button class="btn-small" onclick="openStatusModalFromCode('${c.complaintCode}')">
+                ✏️ Update
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openStatusModal(id, code, currentStatus, desc) {
+      document.getElementById('statusComplaintId').value = id;
+      document.getElementById('modalComplaintCode').innerText = code;
+      document.getElementById('modalComplaintDesc').innerText = (desc || '').substring(0, 100) + '...';
+      document.getElementById('modalStatusSelect').value = currentStatus;
+      document.getElementById('modalRemarks').value = '';
+
+      const user = getCurrentUser();
+      document.getElementById('modalOfficer').value = user ? user.name : 'BWSSB Executive Engineer Kulkarni';
+
+      document.getElementById('statusModal').classList.add('active');
+    }
+
+    function openStatusModalFromCode(code) {
+      const c = allComplaints.find(x => x.complaintCode === code);
+      if (c) {
+        openStatusModal(c.id, c.complaintCode, c.status, c.description);
+      }
+    }
+
+    function closeStatusModal() {
+      document.getElementById('statusModal').classList.remove('active');
+    }
+
+    async function handleStatusSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('statusComplaintId').value;
+      const status = document.getElementById('modalStatusSelect').value;
+      const remarks = document.getElementById('modalRemarks').value;
+      const updatedBy = document.getElementById('modalOfficer').value;
+      const btn = document.getElementById('modalSaveBtn');
+
+      if (!id) {
+        showToast('Error: Complaint ID is missing.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Saving Update...';
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/complaints/${id}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, remarks, updatedBy })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update status');
+
+        showToast(`Status updated to ${status} for ${data.complaintCode}!`, 'success');
+        
+        const user = getCurrentUser();
+        const officerName = updatedBy || (user ? user.name : 'BWSSB Executive Engineer Kulkarni');
+        triggerSimulatedNotification(data.complaintCode, status, officerName);
+
+        closeStatusModal();
+        refreshDashboard();
+
+        // Broadcast update event so other open pages (Citizen/Home) auto-refresh instantly
+        localStorage.setItem('bwq_last_update', JSON.stringify({
+          code: data.complaintCode,
+          status: status,
+          time: Date.now()
+        }));
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Status Update';
+      }
+    }
+
+    function exportAuditReportCSV() {
+      if (!allComplaints || allComplaints.length === 0) {
+        showToast('No complaint records available to export.', 'error');
+        return;
+      }
+
+      const headers = ['Complaint ID', 'Citizen Name', 'Phone', 'Email', 'BBMP Ward', 'Issue Category', 'Severity', 'Active Loss Rate (L/h)', 'Status', 'Registered At', 'Address'];
+      const rows = allComplaints.map(c => [
+        `"${c.complaintCode}"`,
+        `"${c.citizenName || ''}"`,
+        `"${c.citizenPhone || ''}"`,
+        `"${c.citizenEmail || ''}"`,
+        `"${c.ward || ''}"`,
+        `"${c.issueType || ''}"`,
+        `"${c.severity || 'Normal'}"`,
+        `"${c.estimatedWaterLossLitersPerHour || 0}"`,
+        `"${c.status || ''}"`,
+        `"${c.createdAt || ''}"`,
+        `"${(c.address || '').replace(/"/g, '""')}"`
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `BWSSB_Municipal_Water_Audit_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('📥 Official Municipal Audit Report (.CSV) Exported Successfully!', 'success');
+    }
+
+    function initIotSimulation() {
+      setInterval(() => {
+        const p1 = document.getElementById('iotP1');
+        const f1 = document.getElementById('iotF1');
+        const p4 = document.getElementById('iotP4');
+        const f4 = document.getElementById('iotF4');
+
+        if (p1) p1.innerText = (58.0 + (Math.random() * 1.2 - 0.6)).toFixed(1) + ' PSI';
+        if (f1) f1.innerText = (1240 + Math.floor(Math.random() * 20 - 10)) + ' L/m';
+        if (p4) p4.innerText = (51.0 + (Math.random() * 1.0 - 0.5)).toFixed(1) + ' PSI';
+        if (f4) f4.innerText = (980 + Math.floor(Math.random() * 16 - 8)) + ' L/m';
+      }, 3000);
+    }
+
+    function refreshDashboard() {
+      loadAdminDashboard();
+      loadMapHotspots();
+      loadAllComplaints();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      verifyAdminAccess();
+      updateNav();
+      initAdminMap();
+      refreshDashboard();
+      initIotSimulation();
+    });
+  </script>
+</body>
+</html>
