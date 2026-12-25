@@ -52,6 +52,7 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 /* ============================================================
@@ -986,6 +987,14 @@ footer {
   }
   #map {
     height: 320px;
+  }
+  #adminMap {
+    height: 300px;
+  }
+  .filter-bar input,
+  .filter-bar select {
+    width: 100% !important;
+    min-width: 0 !important;
   }
   .footer-container {
     grid-template-columns: 1fr;
