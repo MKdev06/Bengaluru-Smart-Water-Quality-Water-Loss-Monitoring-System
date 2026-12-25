@@ -1,65 +1,68 @@
-# Bengaluru Smart Water Quality & Water Loss Monitoring System
+# 🌊 Bengaluru Smart Water Quality & Water Loss Monitoring System
 
-> **Clean Water, Healthy Bengaluru (ಬೆಂಗಳೂರು ಜಲ ಮಂಡಳಿ - BWSSB & BBMP)**  
-> **Pin-to-Pin Build Workflow for BE Computer Science & Engineering (BE CSE) Project**
+> **Clean Water, Healthy Bengaluru (ಬೆಂಗಳೂರು ಜಲ ಮಂಡಳಿ — BWSSB & BBMP)**
 
-A complete full-stack civic water grievance, quality monitoring, and pipeline leakage telemetry system designed specifically for **Bengaluru City**.
-
----
-
-## 🏛️ Project Architecture & City Scope
-
-- **Target City:** Bengaluru (Bangalore), Karnataka
-- **Municipal Authorities:** BWSSB (Bangalore Water Supply and Sewerage Board) & BBMP (Bruhat Bengaluru Mahanagara Palike)
-- **Map Focus Area:** Centered at `[12.9716° N, 77.5946° E]` covering East, West, South, Mahadevapura, and Bommanahalli zones.
-- **Wards Covered:**
-  - `Ward 112 - Indiranagar`
-  - `Ward 150 - Bellandur`
-  - `Ward 151 - Koramangala`
-  - `Ward 174 - HSR Layout`
-  - `Ward 84 - Whitefield`
-  - `Ward 148 - Marathahalli`
-  - `Ward 45 - Malleshwaram`
-  - `Ward 176 - BTM Layout`
-  - `Ward 153 - Jayanagar`
-  - `Ward 7 - Yelahanka`
-  - `Ward 192 - Electronic City / Begur`
-  - `Ward 19 - Hebbal`
+A complete full-stack **civic water grievance, water quality assessment, and pipeline leakage telemetry platform** built for **Bengaluru City**, featuring a Spring Boot 3 REST backend, PostgreSQL 18 database, mobile-responsive web portal (PWA), and a native Android APK application.
 
 ---
 
-## 🎯 Image ke 12 Steps Ka Implementation Breakdown
+## ✨ Key Features
 
-| Step | Component | Status | Details |
-|---|---|:---:|---|
-| **Step 1** | **Start Computer** | ✅ Done | Project folder `Water_Monitoring_Project` configured. |
-| **Step 2** | **Install Tools** | ✅ Done | Java 17, Maven 3.9, Python 3, PostgreSQL 18 & pgAdmin 4 verified. |
-| **Step 3** | **Create Project** | ✅ Done | Clean separation of `backend/` and `frontend/`. |
-| **Step 4** | **Build Backend** | ✅ Done | Spring Boot REST API (`/api/auth`, `/api/complaints`, `/api/admin`). |
-| **Step 5** | **Build Database** | ✅ Done | PostgreSQL 18 (`water_monitoring_db`) with `users`, `complaints`, `status_updates` tables via pgAdmin 4. |
-| **Step 6** | **Build Frontend** | ✅ Done | Citizen Portal (`index.html`, `report.html`, `my.html`), Admin Portal (`admin.html`), Auth (`login.html`). |
-| **Step 7** | **Add Core Features** | ✅ Done | **6 Issue Types**: Dirty/Colour Change, Bad Smell, Suspected Contamination, Pipeline Leakage, Sewage Mixing, Other. <br>**4 Status States**: Submitted → Under Verification → Action in Progress → Resolved. |
-| **Step 8** | **Map & Water-Loss View** | ✅ Done | Leaflet OpenStreetMap over Bengaluru, ward-wise grievance counts, hourly pipeline water loss calculation (Liters/Hour). |
-| **Step 9** | **Optional AI Image Check** | ⏳ Phase 2 | Basic version live; computer vision turbidity analysis can be plugged into `/uploads/` pipeline. |
-| **Step 10** | **Test the Project** | ✅ Done | End-to-end automated API testing, database schema check constraint validation, and frontend HTTP checks passed. |
-| **Step 11** | **Run Locally** | ✅ Live | Backend live on `http://localhost:8080`, Frontend live on `http://localhost:5500`. |
-| **Step 12** | **Final Demo & Submission** | ✅ Ready | Complete with PPT/Viva documentation, realistic seed data, and 1-click startup batch scripts. |
+- **Citizen Grievance Portal:** Lodge water quality & pipeline leakage complaints across **22 Bengaluru BBMP wards** with interactive **Leaflet.js** pin-drop mapping, GPS location, and incident photo uploads.
+- **Auto-GPS EXIF Extraction:** Automatically extracts latitude & longitude metadata from uploaded incident photos via `EXIF.js`.
+- **AI Water Quality Index (WQI) & Health Advisory:** Computes dynamic `0–100` WQI scores, turbidity/pH estimates, pathogen risk profiles, and clinical advisories.
+- **AI Proximity Cluster Detector:** Automatically detects active complaints of the same type in the same ward to prevent duplicates and speed up crew dispatch.
+- **Executive Municipal Command Hub (`admin.html`):**
+  - Live **Chart.js** analytics & Bengaluru **Leaflet** hotspot map
+  - Simulated **IoT Smart Grid** pipeline pressure (PSI) & flow (L/m) telemetry
+  - Dynamic **SLA Countdown & Escalation** tracking
+  - **Revenue Loss (₹/hr)** & **Pumping Carbon Footprint (kWh/hr)** counters
+  - **1-Click Official Redressal Slip** (Print/PDF) & **Municipal CSV Audit Export**
+- **Multilingual Support:** Instant switching between **English**, **ಕನ್ನಡ (Kannada)**, and **हिंदी (Hindi)**.
+- **Mobile Ready (Android APK + iOS/Android PWA):**
+  - Installable native Android app (`android-app/` + `frontend/downloads/BWSSB-Water-Monitor.apk`) with Vector Adaptive Icon, GPS, and Camera upload support.
+  - Responsive mobile UI with `☰` navigation drawer and **PWA** (`manifest.json` + `sw.js`) support for Android & iPhone.
 
 ---
 
-## 🔑 Demo Login Credentials
+## 🛠️ Tech Stack
 
-| Role | Email | Password | Assigned Division |
+| Layer | Technologies |
+|---|---|
+| **Backend** | Java 17, Spring Boot 3.4.3, Spring Security (BCrypt), Spring Data JPA / Hibernate, Maven |
+| **Database** | PostgreSQL 18 (`water_monitoring_db`), HikariCP Connection Pooling |
+| **Frontend (Web & PWA)** | HTML5, CSS3, Vanilla ES6+ JavaScript, Leaflet.js, Chart.js, EXIF.js |
+| **Android App** | Java, XML, Android SDK (API 35), Gradle 8.13 (`android-app/`) |
+| **Deployment** | Docker (`backend/Dockerfile`), Neon PostgreSQL, Render, Vercel / Netlify |
+
+---
+
+## 🏛️ Covered Bengaluru BBMP Wards (22 Wards)
+
+`Ward 112 - Indiranagar` • `Ward 150 - Bellandur` • `Ward 151 - Koramangala` • `Ward 174 - HSR Layout` • `Ward 84 - Whitefield` • `Ward 148 - Marathahalli` • `Ward 45 - Malleshwaram` • `Ward 176 - BTM Layout` • `Ward 153 - Jayanagar` • `Ward 7 - Yelahanka` • `Ward 192 - Electronic City / Begur` • `Ward 19 - Hebbal` • `Ward 178 - JP Nagar` • `Ward 162 - Banashankari` • `Ward 196 - Anjanapura / Kanakapura Rd` • `Ward 154 - Basavanagudi` • `Ward 99 - Rajajinagar` • `Ward 123 - Vijayanagar` • `Ward 159 - Kengeri` • `Ward 52 - KR Puram` • `Ward 149 - Varthur / Sarjapur Rd` • `Ward 110 - Sampangi Rama Nagar / MG Rd`
+
+---
+
+## 🔑 Login Credentials
+
+| Role | Email | Password | Access Scope |
 |---|---|---|---|
-| **Bengaluru Citizen** | `citizen@bwssb.in` | `citizen123` | Praveen Rao (Ward 151 - Koramangala) |
-| **BWSSB Executive Engineer** | `admin@bwssb.in` | `admin123` | Executive Engineer Kulkarni (Bengaluru Central Division) |
-
-> `login.html` page par **1-Click Demo Buttons** available hain jo automatically credentials fill kar dete hain.
+| **👤 Bengaluru Citizen** | `citizen@bwssb.in` | `citizen123` | Report issues, view personal grievances, track timeline, download official slip |
+| **🛡️ BWSSB Officer (Admin)** | `admin@bwssb.in` | `admin123` | Executive Command Dashboard, IoT telemetry, status updates, CSV audit export |
 
 ---
 
-## 🚀 How to Run (Localhost)
+## 🚀 Quick Start (Local)
 
-1. **Frontend Web App:** Open 👉 **`http://localhost:5500`** in any browser.
-2. **Backend REST API:** Running on 👉 **`http://localhost:8080/api/admin/dashboard`**.
-3. **Database (pgAdmin 4):** Connect to `water_monitoring_db` on port `5432` with username `postgres`.
+```bash
+npm install
+npm start
+```
+
+- **Frontend (PC):** `http://localhost:5500`
+- **Frontend (Mobile LAN):** `http://<YOUR_PC_IP>:5500`
+- **Backend REST API:** `http://localhost:8080/api/admin/dashboard`
+- **PostgreSQL Database:** `water_monitoring_db` on port `5432`
+
+### ☁️ Free Cloud Deployment
+See [DEPLOY_FREE.md](./DEPLOY_FREE.md) for step-by-step instructions to deploy for free on **Neon.tech** (PostgreSQL) + **Render.com** (Docker Backend) + **Vercel / Netlify** (Frontend).
