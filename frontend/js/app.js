@@ -971,8 +971,37 @@ async function triggerAppInstall() {
   }
 }
 
+// Mobile Hamburger Menu Initializer
+function initMobileMenu() {
+  const navContainer = document.querySelector('.nav-container');
+  const navLinks = document.querySelector('.nav-links');
+  if (!navContainer || !navLinks || document.getElementById('mobileMenuBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'mobileMenuBtn';
+  btn.type = 'button';
+  btn.className = 'mobile-menu-btn';
+  btn.setAttribute('aria-label', 'Toggle navigation menu');
+  btn.innerHTML = '☰';
+
+  btn.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    btn.innerHTML = isOpen ? '✕' : '☰';
+  });
+
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      btn.innerHTML = '☰';
+    });
+  });
+
+  navContainer.insertBefore(btn, navLinks);
+}
+
 // Initialize on DOM load
 document.addEventListener('DOMContentLoaded', () => {
+  initMobileMenu();
   const current = getCurrentLang();
   applyTranslations(current);
   updateNav();
