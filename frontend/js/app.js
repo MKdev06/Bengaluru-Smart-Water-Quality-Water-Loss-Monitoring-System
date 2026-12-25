@@ -946,9 +946,39 @@ function triggerSimulatedNotification(code, status, officer = 'BWSSB Executive E
   }, 6500);
 }
 
+// PWA Install Prompt Handler
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+async function triggerAppInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === 'accepted') {
+      showToast('App installed successfully on your device!', 'success');
+      return;
+    }
+  }
+  const modal = document.getElementById('installGuideModal');
+  if (modal) {
+    modal.classList.add('active');
+  } else {
+    showToast('Open browser menu and tap "Add to Home Screen" to install!', 'info');
+  }
+}
+
 // Initialize on DOM load
 document.addEventListener('DOMContentLoaded', () => {
   const current = getCurrentLang();
   applyTranslations(current);
   updateNav();
+
+  // Register PWA Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
 });

@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bengaluru Smart Water Quality & Water Loss Monitoring System | BWSSB</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="theme-color" content="#0284c7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
@@ -83,6 +89,18 @@
             <input type="text" id="trackInput" data-i18n-placeholder="track_placeholder" placeholder="Enter Complaint ID (e.g. BWQ-2026-00001)">
           </div>
           <button class="track-btn" onclick="handleTrackSearch()" data-i18n="btn_track">Track Live Status</button>
+        </div>
+
+        <!-- Mobile App Install & APK Download Bar -->
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-top:1.5rem;">
+          <a href="downloads/BWSSB-Water-Monitor.apk" download="BWSSB-Water-Monitor.apk" style="background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.35); backdrop-filter:blur(8px); padding:0.6rem 1.2rem; border-radius:9999px; font-size:0.86rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:0.45rem; transition:background 0.2s;">
+            <span>🤖</span>
+            <span>Download Android App (.APK)</span>
+          </a>
+          <button type="button" id="installPwaBtn" onclick="triggerAppInstall()" style="background:#ffffff; color:#0369a1; border:none; padding:0.6rem 1.2rem; border-radius:9999px; font-size:0.86rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:0.45rem; box-shadow:0 4px 12px rgba(0,0,0,0.15); font-family:inherit;">
+            <span>📱</span>
+            <span>Install App (Android / iPhone)</span>
+          </button>
         </div>
       </div>
     </section>
@@ -234,6 +252,38 @@
         <button class="modal-close" onclick="closeTrackModal()">&times;</button>
       </div>
       <div id="trackModalBody" style="padding: 1.5rem 1.75rem;"></div>
+    </div>
+  </div>
+
+  <!-- Mobile App Install Guide Modal -->
+  <div id="installGuideModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="font-size:1.1rem; font-weight:800; color:#0369a1;">📱 Install BWSSB Water Monitor App</h3>
+        <button class="modal-close" onclick="document.getElementById('installGuideModal').classList.remove('active')">&times;</button>
+      </div>
+      <div style="padding: 1.5rem;">
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <strong style="color:#15803d; display:block; margin-bottom:0.35rem;">🤖 Android Users (Direct APK)</strong>
+          <p style="font-size:0.85rem; color:#334155; margin-bottom:0.75rem;">Download and install the native Android app directly on your phone:</p>
+          <a href="downloads/BWSSB-Water-Monitor.apk" download="BWSSB-Water-Monitor.apk" class="btn-primary" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1rem; font-size:0.85rem; text-decoration:none;">
+            📥 Download BWSSB-Water-Monitor.apk
+          </a>
+        </div>
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <strong style="color:#0369a1; display:block; margin-bottom:0.35rem;">🍎 iPhone / iPad (Safari)</strong>
+          <p style="font-size:0.84rem; color:#334155; margin:0; line-height:1.5;">
+            1. Tap the <strong>Share (⬆️)</strong> button at the bottom of Safari.<br>
+            2. Scroll down and tap <strong>"Add to Home Screen"</strong> → <strong>Add</strong>.
+          </p>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem;">
+          <strong style="color:var(--secondary); display:block; margin-bottom:0.25rem; font-size:0.85rem;">🌐 Chrome / Edge Web App</strong>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">
+            Tap browser menu (<strong>⋮</strong>) &rarr; <strong>Add to Home screen / Install app</strong>.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
