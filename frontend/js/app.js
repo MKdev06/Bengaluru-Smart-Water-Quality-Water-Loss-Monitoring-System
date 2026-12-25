@@ -3,7 +3,7 @@
  * Complete Pin-to-Pin Build Workflow - BWSSB & BBMP
  */
 // Paste your live Render backend URL here after deploying (e.g. 'https://bwq-backend.onrender.com')
-const PROD_BACKEND_URL = '';
+const PROD_BACKEND_URL = 'https://bengaluru-smart-water-quality-water-loss-7i9z.onrender.com';
 
 const IS_LOCAL_DEV = window.location.hostname === 'localhost'
   || window.location.hostname === '127.0.0.1'
