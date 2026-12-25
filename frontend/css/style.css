@@ -845,10 +845,24 @@ footer {
     gap: 0.45rem;
     margin-left: 0;
   }
-  .nav-links a {
-    font-size: 0.8rem;
-    padding: 0.35rem 0.65rem;
+  .nav-links li:nth-child(-n+3) {
+    flex: 1 1 auto;
+  }
+  .nav-links li:nth-child(-n+3) a {
+    width: 100%;
+    text-align: center;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.5rem;
     background: #f1f5f9;
+    display: block;
+  }
+  .nav-links li:nth-child(-n+3) a.active {
+    background: #e0f2fe;
+    color: var(--primary);
+    border: 1px solid #bae6fd;
+  }
+  .nav-links #navAuth {
+    margin-left: auto;
   }
   .nav-btn {
     font-size: 0.78rem !important;
