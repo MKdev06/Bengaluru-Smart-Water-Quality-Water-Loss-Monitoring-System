@@ -1006,6 +1006,14 @@ document.addEventListener('DOMContentLoaded', () => {
   applyTranslations(current);
   updateNav();
 
+  // Hide Download/Install buttons when already running inside Android APK or installed PWA
+  const isInsideAndroidApk = navigator.userAgent.includes('BWSSBAndroidApp');
+  const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isInsideAndroidApk || isStandalonePwa) {
+    const installBar = document.getElementById('appInstallBar');
+    if (installBar) installBar.style.display = 'none';
+  }
+
   // Register PWA Service Worker
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});

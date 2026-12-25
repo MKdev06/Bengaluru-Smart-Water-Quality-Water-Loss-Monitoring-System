@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bwssb-water-v6';
+const CACHE_NAME = 'bwssb-water-v7';
 const CORE_ASSETS = [
   '/',
   '/index.html',
